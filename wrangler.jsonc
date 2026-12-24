@@ -1,0 +1,26 @@
+{
+  "name": "attesta-engine",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-24",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "attesta-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "VAULT",
+      "bucket_name": "attesta-vault"
+    }
+  ],
+  "vars": {
+    "PUBLIC_ORIGIN": "https://attesta-engine.YOUR-SUBDOMAIN.workers.dev",
+    "FROM_EMAIL": "ATTESTA Registry <registry@yourdomain.com>"
+  }
+}
