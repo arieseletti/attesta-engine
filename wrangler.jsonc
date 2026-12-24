@@ -20,7 +20,7 @@
     }
   ],
   "vars": {
-    "PUBLIC_ORIGIN": "https://attesta-engine.YOUR-SUBDOMAIN.workers.dev",
+    "PUBLIC_ORIGIN": "https://attesta-engine.arieseletti.workers.dev/",
     "FROM_EMAIL": "ATTESTA Registry <registry@yourdomain.com>"
   }
 }
