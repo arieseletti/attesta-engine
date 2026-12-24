@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATTESTA — Standing &amp; Verification Registry</title>
+  <style>
+    :root {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --surface-alt: #EEF0F4;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --ink-subtle: #64748B;
+      --border: #DCE1E8;
+      --border-strong: #CBD5E1;
+      --titanium: #334155;
+      --titanium-dark: #11161D;
+      --verified: #15803D;
+      --verified-bg: #ECFDF3;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 247, 249, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #1E293B, #0F172A);
+      border: 1px solid #475569;
+      display: grid;
+      place-items: center;
+      color: #F8FAFC;
+      font-size: 11px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { color: var(--ink); background: var(--surface-alt); }
+    .nav-btn.active {
+      color: var(--ink);
+      background: var(--surface);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Layout */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Typography & Badges */
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .lead {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 680px;
+      margin-top: 12px;
+    }
+    .mono { font-family: var(--mono); }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--surface-alt); opacity: 1; }
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+
+    input, select, textarea {
+      width: 100%;
+      font-family: var(--sans);
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.08);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .field { margin-bottom: 14px; }
+
+    /* Front Door Lookup Bar */
+    .lookup-shell {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    .lookup-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lookup-row input {
+      flex: 1;
+      min-width: 220px;
+      font-family: var(--mono);
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
+    .specimen-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--ink); }
+
+    /* Status Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .pill-verified { background: var(--verified-bg); color: var(--verified); border: 1px solid #BBF7D0; }
+    .pill-pending { background: var(--warn-bg); color: var(--warn); border: 1px solid #FDE68A; }
+    .pill-revoked { background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA; }
+    .pill-neutral { background: var(--surface-alt); color: var(--titanium); border: 1px solid var(--border); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    /* Brushed Dark Titanium Digital Pass */
+    .titanium-card {
+      background: linear-gradient(135deg, #1E2530 0%, #0F141B 52%, #1A222D 100%);
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+    }
+    .titanium-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+    }
+    .titanium-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .titanium-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+      font-size: 12px;
+    }
+    .titanium-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: #94A3B8;
+      text-transform: uppercase;
+    }
+    .titanium-val {
+      font-size: 14px;
+      font-weight: 500;
+      color: #F8FAFC;
+      margin-top: 2px;
+    }
+
+    /* Claim Row */
+    .claim-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* Doorway Cards */
+    .door-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.15s ease;
+    }
+    .door-card:hover { border-color: var(--ink); }
+
+    /* Banner / Alert */
+    .banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .banner.ok { background: var(--verified-bg); border-color: #BBF7D0; color: var(--verified); }
+    .banner.err { background: var(--danger-bg); border-color: #FECACA; color: var(--danger); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      font-size: 12px;
+      color: var(--ink-subtle);
+      background: var(--surface);
+    }
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .footer-links a:hover { color: var(--ink); text-decoration: underline; }
+
+    /* Code box */
+    pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" onclick="switchView('front')">
+        <span class="brand-mark">A</span>
+        <span>ATTESTA</span>
+      </a>
+      <nav>
+        <button class="nav-btn active" data-view="front" onclick="switchView('front')">Verify / Lookup</button>
+        <button class="nav-btn" data-view="private" onclick="switchView('private')">For Individuals</button>
+        <button class="nav-btn" data-view="corporate" onclick="switchView('corporate')">For Companies</button>
+        <button class="nav-btn" data-view="portal" onclick="switchView('portal')">Member Portal</button>
+        <button class="nav-btn" data-view="desk" onclick="switchView('desk')">Corporate Desk</button>
+        <button class="nav-btn" data-view="methodology" onclick="switchView('methodology')">Methodology</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="global-banner" class="banner" style="display:none;"></div>
+
+    <!-- ==================== VIEW 1: FRONT DOOR & LIVE LOOKUP ==================== -->
+    <section id="view-front" class="view active">
+      <div class="eyebrow">Standing &amp; Verification Registry</div>
+      <h1>Don't take their word for it.</h1>
+      <p class="lead">
+        Independent verification of employment, roles, credentials, and organizational standing—backed by corporate-domain confirmation and Escrow Name-Shield privacy.
+      </p>
+
+      <div class="lookup-shell">
+        <label for="lookup-input">Inspect a Registry Handle</label>
+        <div class="lookup-row">
+          <input id="lookup-input" type="text" placeholder="Enter handle (e.g. ATT-8841-X)" />
+          <input id="lookup-token" type="text" placeholder="Optional Escrow Reveal Token" style="max-width:260px;" />
+          <button class="btn" onclick="runLookup()">Verify Standing</button>
+        </div>
+        <div class="specimen-bar">
+          <span>Live Registry Specimens:</span>
+          <button class="chip" onclick="loadSpecimen('ATT-8841-X')">ATT-8841-X</button>
+          <button class="chip" onclick="loadSpecimen('ATT-4092-M')">ATT-4092-M</button>
+        </div>
+      </div>
+
+      <!-- Live Dossier Output -->
+      <div id="lookup-result" style="margin-top:24px; display:none;"></div>
+
+      <!-- 3 Pathways -->
+      <div style="margin-top:44px;">
+        <div class="eyebrow">Select Pathway</div>
+        <div class="grid-3">
+          <div class="door-card">
+            <div>
+              <h3>For Individuals</h3>
+              <p style="font-size:14px; color:var(--ink-muted);">
+                Verify your career and credentials once. Share a blind Escrow pass or time-boxed reveal link—skip 3-week reference checks and separate yourself from unverified claims.
+              </p>
+            </div>
+            <button class="btn btn-secondary" onclick="switchView('private')">Acquire Personal Standing →</button>
+          </div>
+          <div class="door-card">
+            <div>
+              <h3>For Companies</h3>
+              <p style="font-size:14px; color:var(--ink-muted);">
+                Eliminate fabricated resumes, ghost references, and unvetted contractors. Dispatch 1-click verification requests and display the live ATTESTA Trust Seal.
+              </p>
+            </div>
+            <button class="btn btn-secondary" onclick="switchView('corporate')">Open Corporate Desk →</button>
+          </div>
+          <div class="door-card">
+            <div>
+              <h3>Existing Members &amp; Desks</h3>
+              <p style="font-size:14px; color:var(--ink-muted);">
+                Submit new corporate-domain claims, generate expiring Escrow reveal links, or manage outbound corporate verification credits.
+              </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="switchView('portal')">Member Portal</button>
+              <button class="btn btn-secondary btn-sm" onclick="switchView('desk')">Corporate Desk</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: FOR INDIVIDUALS ==================== -->
+    <section id="view-private" class="view">
+      <div class="eyebrow">Private Standing</div>
+      <h1>Prove you are real—without exposing your private life.</h1>
+      <p class="lead">
+        Your legal name stays locked behind Escrow Name-Shield by default. Share a blind standing pass publicly, or issue a 48-hour reveal token when it counts.
+      </p>
+
+      <div class="grid-2" style="margin-top:28px;">
+        <div class="panel">
+          <div class="eyebrow">Private — Standard</div>
+          <h2>$19 <span style="font-size:14px; font-weight:400; color:var(--ink-subtle);">/ month · or $149/yr</span></h2>
+          <p style="font-size:14px; color:var(--ink-muted); margin-bottom:16px;">
+            For professionals, applicants, freelancers, and individuals who want verifiable standing on demand.
+          </p>
+          <ul style="font-size:13px; color:var(--ink-muted); padding-left:18px; margin-bottom:20px;">
+            <li>Live ATTESTA registry handle &amp; digital pass</li>
+            <li>Up to 3 corporate-domain counterparty attestations</li>
+            <li>Escrow Name-Shield + expiring selective disclosure links</li>
+            <li>Machined titanium NFC card available ($75 one-time issuance)</li>
+          </ul>
+          <button class="btn" onclick="openCheckout('private_standard_mo', 'Private Standard ($19/mo)')">Select Standard Monthly</button>
+          <button class="btn btn-secondary" style="margin-left:8px;" onclick="openCheckout('private_standard_yr', 'Private Standard ($149/yr)')">Annual ($149)</button>
+        </div>
+
+        <div class="panel" style="border-color: var(--ink);">
+          <div class="eyebrow">Private — Black</div>
+          <h2>$99 <span style="font-size:14px; font-weight:400; color:var(--ink-subtle);">/ month · or $900/yr</span></h2>
+          <p style="font-size:14px; color:var(--ink-muted); margin-bottom:16px;">
+            For principals, founders, high-ticket advisors, and executives operating where credibility is non-negotiable.
+          </p>
+          <ul style="font-size:13px; color:var(--ink-muted); padding-left:18px; margin-bottom:20px;">
+            <li>Unlimited verified claims &amp; entity standing records</li>
+            <li>Priority document audit (7-day R2 auto-purge)</li>
+            <li>Engraved machined titanium NFC card included with annual plan</li>
+            <li>Priority re-verification &amp; counterparty dispute desk</li>
+          </ul>
+          <button class="btn" onclick="openCheckout('private_black_mo', 'Private Black ($99/mo)')">Select Black Monthly</button>
+          <button class="btn btn-secondary" style="margin-left:8px;" onclick="openCheckout('private_black_yr', 'Private Black Annual ($900/yr + Card)')">Annual ($900 + Card)</button>
+        </div>
+      </div>
+
+      <!-- Checkout / Courtesy Form -->
+      <div id="checkout-box" class="panel" style="margin-top:24px; display:none;">
+        <h3 id="checkout-title">Acquire Standing</h3>
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="field">
+            <label>Full Legal Name</label>
+            <input id="co-name" type="text" placeholder="As it appears on government ID" />
+          </div>
+          <div class="field">
+            <label>Email Address</label>
+            <input id="co-email" type="email" placeholder="you@domain.com" />
+          </div>
+        </div>
+        <div class="field" id="co-corp-fields" style="display:none;">
+          <div class="grid-2">
+            <div>
+              <label>Company / Organization Name</label>
+              <input id="co-company" type="text" placeholder="Northbridge Capital" />
+            </div>
+            <div>
+              <label>Primary Corporate Domain</label>
+              <input id="co-domain" type="text" placeholder="northbridgecap.com" />
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Courtesy Access Code (Optional)</label>
+          <input id="co-courtesy" type="text" placeholder="Leave blank for standard billing" />
+        </div>
+        <button class="btn" onclick="submitCheckout()">Continue →</button>
+        <div id="co-msg" style="margin-top:12px; font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FOR COMPANIES ==================== -->
+    <section id="view-corporate" class="view">
+      <div class="eyebrow">Corporate &amp; Institutional Desk</div>
+      <h1>Skip the 3-week reference check.</h1>
+      <p class="lead">
+        Stop relying on self-reported resumes and unverified vendor claims. Send a 1-click ATTESTA request, review domain-confirmed standing, and embed the live ATTESTA Trust Seal.
+      </p>
+
+      <div class="grid-2" style="margin-top:28px;">
+        <div class="panel">
+          <div class="eyebrow">Corporate Desk</div>
+          <h2>$199 <span style="font-size:14px; font-weight:400; color:var(--ink-subtle);">/ month</span></h2>
+          <ul style="font-size:13px; color:var(--ink-muted); padding-left:18px; margin:14px 0 20px;">
+            <li>25 outbound verification requests per month</li>
+            <li>DNS-verified organization profile &amp; live Trust Seal SVG</li>
+            <li>Audit-ready timestamps &amp; counterparty domain logs</li>
+          </ul>
+          <button class="btn" onclick="openCheckout('corp_desk_mo', 'Corporate Desk ($199/mo)', true)">Activate Corporate Desk</button>
+        </div>
+
+        <div class="panel">
+          <div class="eyebrow">Corporate Scale</div>
+          <h2>$499 <span style="font-size:14px; font-weight:400; color:var(--ink-subtle);">/ month</span></h2>
+          <ul style="font-size:13px; color:var(--ink-muted); padding-left:18px; margin:14px 0 20px;">
+            <li>100 outbound verification requests per month</li>
+            <li>Multi-team portal access &amp; priority counterparty review</li>
+            <li>Live embeddable <code>SCREENED VIA ATTESTA</code> seal</li>
+          </ul>
+          <button class="btn" onclick="openCheckout('corp_scale_mo', 'Corporate Scale ($499/mo)', true)">Activate Corporate Scale</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MEMBER PORTAL ==================== -->
+    <section id="view-portal" class="view">
+      <div class="eyebrow">Member Standing Portal</div>
+      <h1>Manage Your Ledger &amp; Escrow</h1>
+
+      <div class="panel" style="margin-top:20px;">
+        <label for="member-token-input">Member Portal Token</label>
+        <div class="lookup-row">
+          <input id="member-token-input" type="password" placeholder="att_mem_... (Try demo_token_8841)" />
+          <button class="btn" onclick="loadMemberPortal()">Unlock Portal</button>
+        </div>
+      </div>
+
+      <div id="member-dashboard" style="display:none; margin-top:24px;">
+        <div class="grid-2">
+          <!-- Submit Claim -->
+          <div class="panel">
+            <h3>Submit Corporate-Domain Claim</h3>
+            <p style="font-size:13px; color:var(--ink-muted); margin-bottom:14px;">
+              Free webmail (Gmail, Yahoo, Outlook, Proton) is strictly blocked. Your verifier must confirm from a live corporate or institutional domain.
+            </p>
+            <div class="field">
+              <label>Claim Type</label>
+              <select id="cl-type">
+                <option value="employment">Employment / Role</option>
+                <option value="credential">Credential / License</option>
+                <option value="entity">Entity / Ownership</option>
+                <option value="revenue_band">Verified Revenue Band</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Claim Statement</label>
+              <input id="cl-label" type="text" placeholder="e.g. VP of Engineering — Acme Corp (2023–Present)" />
+            </div>
+            <div class="field">
+              <label>Counterparty Corporate Email</label>
+              <input id="cl-verifier" type="email" placeholder="hr@acmecorp.com" />
+            </div>
+            <button class="btn" onclick="submitClaim()">Dispatch Attestation Request</button>
+            <div id="cl-msg" style="margin-top:10px; font-size:13px;"></div>
+          </div>
+
+          <!-- Generate Escrow Link -->
+          <div class="panel">
+            <h3>Generate Scoped Escrow Reveal Pass</h3>
+            <p style="font-size:13px; color:var(--ink-muted); margin-bottom:14px;">
+              Create a temporary link that unmasks your legal name for a specific counterparty, recruiter, or date—then automatically expires.
+            </p>
+            <div class="field">
+              <label>Recipient Note (Optional)</label>
+              <input id="es-hint" type="text" placeholder="e.g. Series A Diligence / First Date" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Expires In (Hours)</label>
+                <input id="es-hours" type="number" value="48" min="1" max="168" />
+              </div>
+              <div class="field">
+                <label>Max Views</label>
+                <input id="es-views" type="number" value="5" min="1" max="50" />
+              </div>
+            </div>
+            <button class="btn" onclick="createEscrowLink()">Generate Reveal URL</button>
+            <div id="es-out" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:20px;">
+          <h3>Your Active Claims</h3>
+          <div id="member-claims-list" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: CORPORATE DESK ==================== -->
+    <section id="view-desk" class="view">
+      <div class="eyebrow">Corporate Verification Desk</div>
+      <h1>Dispatch Checks &amp; Verify Domain</h1>
+
+      <div class="panel" style="margin-top:20px;">
+        <label for="corp-key-input">Corporate Portal Access Key</label>
+        <div class="lookup-row">
+          <input id="corp-key-input" type="password" placeholder="att_corp_..." />
+          <button class="btn" onclick="loadCorporateDesk()">Access Desk</button>
+        </div>
+      </div>
+
+      <div id="corp-dashboard" style="display:none; margin-top:24px;">
+        <div class="grid-2">
+          <div class="panel">
+            <h3 id="corp-name-display">Organization</h3>
+            <p id="corp-meta-display" style="font-size:13px; color:var(--ink-muted); margin-bottom:14px;"></p>
+            <div id="corp-dns-box" style="margin-bottom:14px;"></div>
+            <button class="btn btn-secondary btn-sm" onclick="verifyCorpDomain()">Check DNS TXT Ownership Now</button>
+            <div id="corp-dns-msg" style="margin-top:10px; font-size:13px;"></div>
+            <div id="corp-seal-snippet" style="margin-top:16px;"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Dispatch Verification Request</h3>
+            <div class="field">
+              <label>Recipient Email</label>
+              <input id="req-email" type="email" placeholder="candidate@email.com" />
+            </div>
+            <div class="field">
+              <label>Recipient Name</label>
+              <input id="req-name" type="text" placeholder="Jane Doe" />
+            </div>
+            <div class="field">
+              <label>Context</label>
+              <input id="req-ctx" type="text" value="Pre-Engagement Standing Verification" />
+            </div>
+            <button class="btn" onclick="sendCorpRequest()">Send ATTESTA Request (-1 Credit)</button>
+            <div id="req-msg" style="margin-top:10px; font-size:13px;"></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:20px;">
+          <h3>Recent Outbound Requests</h3>
+          <div id="corp-requests-list" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: COUNTERPARTY ATTESTATION (?attest=) ==================== -->
+    <section id="view-attest" class="view">
+      <div class="eyebrow">Counterparty Attestation Protocol</div>
+      <h1>Binding Standing Confirmation</h1>
+      <div id="attest-box" class="panel" style="margin-top:20px;">Loading attestation record...</div>
+    </section>
+
+    <!-- ==================== VIEW 7: METHODOLOGY & LEGAL ==================== -->
+    <section id="view-methodology" class="view">
+      <div class="eyebrow">Trust Center &amp; Legal Covenants</div>
+      <h1>Verification Methodology &amp; Terms</h1>
+
+      <div class="grid-2" style="margin-top:24px;">
+        <div class="panel">
+          <h3>Three-Tier Verification Standard</h3>
+          <p style="font-size:13px; color:var(--ink-muted); margin-top:8px;">
+            <strong>Tier 1 — Cryptographic Domain / Institutional Proof:</strong> Direct verification against active corporate mail infrastructure or institutional registries.<br/><br/>
+            <strong>Tier 2 — Counterparty Attestation:</strong> Free webmail domains are blocked. Verifiers execute a cryptographically hashed declaration binding their corporate domain and personal standing. Fraudulent confirmation triggers permanent domain blacklisting and Cascade Revocation across all vouched records.<br/><br/>
+            <strong>Tier 3 — Document Audit (7-Day Purge):</strong> Supporting documents uploaded to encrypted vault storage are reviewed, stamped, and permanently purged after 7 days.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Non-CRA &amp; Privacy Covenant</h3>
+          <p style="font-size:13px; color:var(--ink-muted); margin-top:8px;">
+            <strong>Not a Consumer Reporting Agency:</strong> ATTESTA is a voluntary, user-directed standing and attestation registry. It is not a Consumer Reporting Agency under the FCRA or provincial consumer-reporting statutes and must not be used as the sole basis for adverse employment, credit, or housing decisions without independent statutory compliance.<br/><br/>
+            <strong>Escrow Name-Shield:</strong> Registry records are non-searchable by legal name. Holders control disclosure via time-boxed, view-capped reveal tokens.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="mono">ATTESTA // STANDING &amp; VERIFICATION REGISTRY</div>
+      <div class="footer-links">
+        <a onclick="switchView('methodology')">Verification Methodology</a>
+        <a onclick="switchView('methodology')">Terms &amp; Non-CRA Notice</a>
+        <a onclick="switchView('methodology')">Privacy &amp; 7-Day Purge</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let activeSku = null;
+    let currentAttestToken = null;
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+      const btn = document.querySelector(`.nav-btn[data-view="${name}"]`);
+      if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showBanner(msg, type = 'ok') {
+      const b = document.getElementById('global-banner');
+      b.textContent = msg;
+      b.className = 'banner ' + type;
+      b.style.display = 'block';
+    }
+
+    function loadSpecimen(handle) {
+      document.getElementById('lookup-input').value = handle;
+      document.getElementById('lookup-token').value = '';
+      runLookup();
+    }
+
+    async function runLookup() {
+      const handle = document.getElementById('lookup-input').value.trim().toUpperCase();
+      const token = document.getElementById('lookup-token').value.trim();
+      const out = document.getElementById('lookup-result');
+      if (!handle) return;
+
+      out.style.display = 'block';
+      out.innerHTML = `<div class="panel mono" style="font-size:13px;">Querying registry ledger for ${escapeHtml(handle)}...</div>`;
+
+      try {
+        const qs = token ? `?token=${encodeURIComponent(token)}` : '';
+        const res = await fetch(`/api/lookup/${encodeURIComponent(handle)}${qs}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.found) {
+          out.innerHTML = `<div class="panel" style="border-color:var(--danger); color:var(--danger);">${escapeHtml(data.error || 'Handle not found.')}</div>`;
+          return;
+        }
+
+        const r = data.record;
+        const claimsHtml = (r.claims && r.claims.length)
+          ? r.claims.map(c => `
+              <div class="claim-row">
+                <div>
+                  <div style="font-weight:600; font-size:14px;">${escapeHtml(c.display_label)}</div>
+                  <div class="mono" style="font-size:11px; color:var(--ink-subtle); margin-top:4px;">
+                    TYPE: ${escapeHtml(c.claim_type.toUpperCase())} · TIER ${c.verification_tier} · VERIFIER DOMAIN: ${escapeHtml(c.verifier_domain || 'INSTITUTIONAL')}
+                  </div>
+                </div>
+                <span class="pill ${c.status === 'verified' ? 'pill-verified' : c.status === 'under_review' ? 'pill-pending' : 'pill-revoked'}">
+                  <span class="dot"></span>${escapeHtml(c.status)}
+                </span>
+              </div>
+            `).join('')
+          : `<p style="font-size:13px; color:var(--ink-muted); margin-top:8px;">No active claims published on this ledger yet.</p>`;
+
+        out.innerHTML = `
+          <div class="titanium-card">
+            <div class="titanium-top">
+              <div class="mono" style="font-size:12px; letter-spacing:0.14em;">ATTESTA // STANDING PASS</div>
+              <span class="pill ${r.kyc_status === 'verified' ? 'pill-verified' : 'pill-pending'}">
+                <span class="dot"></span>KYC: ${escapeHtml(r.kyc_status)}
+              </span>
+            </div>
+            <div style="font-size:22px; font-weight:600; letter-spacing:-0.01em;">${escapeHtml(r.display_name)}</div>
+            <div style="font-size:13px; color:#CBD5E1; margin-top:4px;">${escapeHtml(r.headline_role || 'Verified Registry Member')}</div>
+            <div class="titanium-meta">
+              <div>
+                <div class="titanium-label">Registry Handle</div>
+                <div class="titanium-val mono">${escapeHtml(r.handle)}</div>
+              </div>
+              <div>
+                <div class="titanium-label">Identity Shield</div>
+                <div class="titanium-val">${r.name_revealed ? 'Scoped Reveal Active' : 'Escrow Protected'}</div>
+              </div>
+              <div>
+                <div class="titanium-label">Standing Tier</div>
+                <div class="titanium-val mono">${escapeHtml(r.tier.toUpperCase())}</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px;">
+            <div class="eyebrow">Attested Ledger Entries (${(r.claims || []).length})</div>
+            ${claimsHtml}
+          </div>
+        `;
+      } catch (e) {
+        out.innerHTML = `<div class="panel" style="color:var(--danger);">Lookup failed: ${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function openCheckout(sku, label, isCorp = false) {
+      activeSku = sku;
+      if (isCorp) switchView('private');
+      document.getElementById('checkout-box').style.display = 'block';
+      document.getElementById('checkout-title').textContent = label;
+      document.getElementById('co-corp-fields').style.display = isCorp ? 'block' : 'none';
+      document.getElementById('co-msg').textContent = '';
+      document.getElementById('checkout-box').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function submitCheckout() {
+      const msg = document.getElementById('co-msg');
+      msg.textContent = 'Processing...';
+      const payload = {
+        sku: activeSku,
+        name: document.getElementById('co-name').value.trim(),
+        email: document.getElementById('co-email').value.trim(),
+        company_name: document.getElementById('co-company').value.trim(),
+        domain: document.getElementById('co-domain').value.trim(),
+        courtesy_code: document.getElementById('co-courtesy').value.trim()
+      };
+
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = data.error || 'Checkout error.';
+        return;
+      }
+      if (data.courtesy) {
+        msg.style.color = 'var(--verified)';
+        msg.innerHTML = `Courtesy Access Issued. Handle: <strong>${escapeHtml(data.handle)}</strong> · Portal Token: <code>${escapeHtml(data.portal_token)}</code>`;
+        return;
+      }
+      if (data.url) window.location.href = data.url;
+    }
+
+    async function loadMemberPortal() {
+      const token = document.getElementById('member-token-input').value.trim();
+      if (!token) return;
+      const res = await fetch('/api/member/me', { headers: { 'X-Member-Token': token } });
+      const data = await res.json();
+      if (!res.ok) {
+        showBanner(data.error || 'Invalid member token.', 'err');
+        return;
+      }
+      document.getElementById('member-dashboard').style.display = 'block';
+      const list = document.getElementById('member-claims-list');
+      list.innerHTML = (data.claims || []).map(c => `
+        <div class="claim-row">
+          <div>
+            <div style="font-weight:600; font-size:14px;">${escapeHtml(c.display_label)}</div>
+            <div class="mono" style="font-size:11px; color:var(--ink-subtle);">Verifier: ${escapeHtml(c.verifier_email || c.verifier_domain || 'N/A')}</div>
+          </div>
+          <span class="pill ${c.status === 'verified' ? 'pill-verified' : 'pill-pending'}">${escapeHtml(c.status)}</span>
+        </div>
+      `).join('') || '<p style="font-size:13px; color:var(--ink-muted);">No claims submitted yet.</p>';
+    }
+
+    async function submitClaim() {
+      const token = document.getElementById('member-token-input').value.trim();
+      const msg = document.getElementById('cl-msg');
+      msg.textContent = 'Dispatching...';
+      const res = await fetch('/api/claims/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Member-Token': token },
+        body: JSON.stringify({
+          claim_type: document.getElementById('cl-type').value,
+          display_label: document.getElementById('cl-label').value.trim(),
+          verifier_email: document.getElementById('cl-verifier').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = data.error;
+        return;
+      }
+      msg.style.color = 'var(--verified)';
+      msg.textContent = `Counterparty confirmation dispatched to @${data.verifier_domain}.`;
+      loadMemberPortal();
+    }
+
+    async function createEscrowLink() {
+      const token = document.getElementById('member-token-input').value.trim();
+      const out = document.getElementById('es-out');
+      const res = await fetch('/api/escrow/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Member-Token': token },
+        body: JSON.stringify({
+          recipient_hint: document.getElementById('es-hint').value.trim(),
+          hours: Number(document.getElementById('es-hours').value),
+          max_views: Number(document.getElementById('es-views').value)
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        out.innerHTML = `<span style="color:var(--danger); font-size:13px;">${escapeHtml(data.error)}</span>`;
+        return;
+      }
+      out.innerHTML = `<pre>${escapeHtml(data.reveal_url)}</pre>`;
+    }
+
+    async function loadCorporateDesk() {
+      const key = document.getElementById('corp-key-input').value.trim();
+      if (!key) return;
+      const res = await fetch('/api/corporate/overview', { headers: { 'X-Corporate-Key': key } });
+      const data = await res.json();
+      if (!res.ok) {
+        showBanner(data.error || 'Invalid corporate key.', 'err');
+        return;
+      }
+      const o = data.org;
+      document.getElementById('corp-dashboard').style.display = 'block';
+      document.getElementById('corp-name-display').textContent = o.company_name;
+      document.getElementById('corp-meta-display').textContent = `Domain: ${o.domain} · Remaining Monthly Credits: ${o.credits_remaining}`;
+      document.getElementById('corp-dns-box').innerHTML = o.domain_verified
+        ? `<span class="pill pill-verified"><span class="dot"></span>Domain Ownership Verified</span>`
+        : `<div style="font-size:12px;">Add DNS TXT Record to <code>${escapeHtml(o.domain)}</code>: <pre>attesta-verify=${escapeHtml(o.dns_verify_token)}</pre></div>`;
+
+      const sealUrl = `${window.location.origin}/seal/${o.org_slug}.svg`;
+      document.getElementById('corp-seal-snippet').innerHTML = `
+        <div class="eyebrow">Embeddable Trust Seal</div>
+        <img src="${sealUrl}" alt="ATTESTA Seal" style="margin-bottom:8px;" />
+        <pre>&lt;img src="${escapeHtml(sealUrl)}" alt="Screened via ATTESTA" /&gt;</pre>
+      `;
+
+      document.getElementById('corp-requests-list').innerHTML = (data.requests || []).map(r => `
+        <div class="claim-row">
+          <div>
+            <div style="font-weight:600; font-size:14px;">${escapeHtml(r.target_name || r.target_email)}</div>
+            <div class="mono" style="font-size:11px; color:var(--ink-subtle);">${escapeHtml(r.request_code)} · ${escapeHtml(r.context_label)}</div>
+          </div>
+          <span class="pill pill-neutral">${escapeHtml(r.status)}</span>
+        </div>
+      `).join('') || '<p style="font-size:13px; color:var(--ink-muted);">No outbound verification requests dispatched yet.</p>';
+    }
+
+    async function verifyCorpDomain() {
+      const key = document.getElementById('corp-key-input').value.trim();
+      const msg = document.getElementById('corp-dns-msg');
+      msg.textContent = 'Querying DNS TXT records...';
+      const res = await fetch('/api/corporate/verify-domain', { method: 'POST', headers: { 'X-Corporate-Key': key } });
+      const data = await res.json();
+      msg.style.color = data.verified ? 'var(--verified)' : 'var(--warn)';
+      msg.textContent = data.verified ? 'Domain verified. Live Trust Seal is active.' : (data.message || 'TXT record not found yet.');
+      if (data.verified) loadCorporateDesk();
+    }
+
+    async function sendCorpRequest() {
+      const key = document.getElementById('corp-key-input').value.trim();
+      const msg = document.getElementById('req-msg');
+      msg.textContent = 'Sending...';
+      const res = await fetch('/api/corporate/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Corporate-Key': key },
+        body: JSON.stringify({
+          target_email: document.getElementById('req-email').value.trim(),
+          target_name: document.getElementById('req-name').value.trim(),
+          context_label: document.getElementById('req-ctx').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = data.error;
+        return;
+      }
+      msg.style.color = 'var(--verified)';
+      msg.textContent = `Dispatched (${data.request_code}). Remaining credits: ${data.credits_remaining}.`;
+      loadCorporateDesk();
+    }
+
+    async function loadAttestView(token) {
+      currentAttestToken = token;
+      switchView('attest');
+      const box = document.getElementById('attest-box');
+      const res = await fetch(`/api/attest/${encodeURIComponent(token)}`);
+      const data = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div style="color:var(--danger);">${escapeHtml(data.error)}</div>`;
+        return;
+      }
+      const c = data.claim;
+      box.innerHTML = `
+        <div class="eyebrow">Handle: ${escapeHtml(c.attesta_handle)}</div>
+        <h2>${escapeHtml(c.legal_name)}</h2>
+        <p style="font-size:15px; margin:12px 0;"><strong>Claim:</strong> ${escapeHtml(c.display_label)}</p>
+        <p style="font-size:13px; color:var(--ink-muted); margin-bottom:16px;">
+          Counterparty Domain: <code>${escapeHtml(c.verifier_domain)}</code> · Status: <strong>${escapeHtml(c.status)}</strong>
+        </p>
+        <div class="banner" style="background:var(--bg);">
+          <strong>Binding Declaration:</strong> By confirming, you cryptographically bind your corporate domain and standing to this record. Material misrepresentation results in permanent registry revocation, domain blacklisting, and Cascade Revocation of all records you have attested.
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="executeAttest(true)">Confirm &amp; Bind Standing</button>
+          <button class="btn btn-danger" onclick="executeAttest(false)">Decline / Flag Fraud</button>
+        </div>
+        <div id="attest-res" style="margin-top:12px; font-size:13px;"></div>
+      `;
+    }
+
+    async function executeAttest(confirm) {
+      const out = document.getElementById('attest-res');
+      const endpoint = confirm ? '/api/attest/confirm' : '/api/attest/revoke';
+      const body = confirm
+        ? { attest_token: currentAttestToken, accepted_covenant: true }
+        : { attest_token: currentAttestToken, flag_fraud: true };
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      out.style.color = res.ok ? 'var(--verified)' : 'var(--danger)';
+      out.textContent = res.ok ? `Recorded: ${data.status.toUpperCase()}` : (data.error || 'Action failed.');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // URL Parameter Router (?lookup=, ?attest=, ?request=, ?checkout=success)
+    (function initRouter() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('checkout') === 'success') {
+        showBanner('Payment confirmed. Check your email for your ATTESTA handle and portal access token.', 'ok');
+      }
+      if (params.get('lookup')) {
+        document.getElementById('lookup-input').value = params.get('lookup');
+        if (params.get('token')) document.getElementById('lookup-token').value = params.get('token');
+        runLookup();
+      } else if (params.get('attest')) {
+        loadAttestView(params.get('attest'));
+      } else if (params.get('request')) {
+        showBanner(`Responding to Corporate Verification Request ${params.get('request')}. Select a Private Standing tier below to complete verification.`, 'ok');
+        switchView('private');
+      }
+    })();
+  </script>
+</body>
+</html>
