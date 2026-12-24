@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "attesta-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "f64762d1-fdae-48f9-91f3-e498dcfe1a03"
     }
   ],
   "r2_buckets": [
